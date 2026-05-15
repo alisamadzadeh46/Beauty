@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Beauty — A modern e-commerce platform for cosmetics & skincare</title>
+<meta name="description" content="Full-stack beauty e-commerce showcase. Django REST + Next.js + Tailwind + Elasticsearch + Celery + Docker." />
+<meta property="og:title" content="Beauty — Modern e-commerce platform" />
+<meta property="og:description" content="Django REST + Next.js + Tailwind. Storefront, customer panel, and admin panel — all containerized." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50:"#fff1f3",100:"#ffe1e6",200:"#ffc8d2",300:"#ff9eb1",400:"#fc6884",500:"#f23a5f",600:"#df1f48",700:"#bb1239",800:"#9a1232",900:"#82132f" },
+          ink:   { 50:"#fafafa",100:"#f3f3f5",200:"#e5e5ea",300:"#cccfd6",400:"#9ea2ad",500:"#71757f",600:"#52555e",700:"#3d4047",800:"#26282c",900:"#15161a" },
+          accent:{ 50:"#fef7ed",400:"#fbbf24",500:"#f59e0b" }
+        },
+        fontFamily: {
+          sans:    ['Inter','system-ui','sans-serif'],
+          display: ['"Playfair Display"','Georgia','serif'],
+          mono:    ['"JetBrains Mono"','monospace'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .display { font-family: 'Playfair Display', serif; letter-spacing: -0.02em; }
+  .mono    { font-family: 'JetBrains Mono', monospace; }
+  .grad-text { background: linear-gradient(135deg,#df1f48 0%,#fc6884 50%,#fbbf24 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .grad-bg   { background: radial-gradient(1200px 600px at 50% -100px, rgba(242,58,95,0.15), transparent 70%); }
+  .dot-bg    { background-image: radial-gradient(rgba(15,15,20,0.06) 1px, transparent 1px); background-size: 20px 20px; }
+  .hairline  { box-shadow: inset 0 0 0 1px rgba(15,15,20,0.06); }
+  .anchor    { scroll-margin-top: 80px; }
+  /* tiny shimmer for the skeletons */
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  .shimmer { background: linear-gradient(90deg,#f3f3f5,#e5e5ea,#f3f3f5); background-size: 200% 100%; animation: shimmer 2s linear infinite; }
+</style>
+</head>
+
+<body class="bg-white text-ink-900 antialiased">
+
+<!-- ─────────────────────────── NAV ─────────────────────────── -->
+<header class="sticky top-0 z-40 border-b border-ink-100 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 sm:px-6">
+    <a href="#" class="flex items-center gap-2">
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-600 font-bold text-white">B</span>
+      <span class="display text-xl font-semibold">beauty</span>
+    </a>
+    <nav class="ml-4 hidden gap-1 text-sm md:flex">
+      <a href="#features"   class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Features</a>
+      <a href="#storefront" class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Storefront</a>
+      <a href="#admin"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Admin</a>
+      <a href="#stack"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Stack</a>
+      <a href="#design"     class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Design</a>
+      <a href="#start"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Get started</a>
+    </nav>
+    <a href="https://github.com/" class="ml-auto inline-flex items-center gap-2 rounded-full border border-ink-200 px-3 py-1.5 text-xs font-semibold hover:bg-ink-50">
+      <svg viewBox="0 0 16 16" class="h-4 w-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      Star on GitHub
+    </a>
+  </div>
+</header>
+
+<!-- ─────────────────────────── HERO ─────────────────────────── -->
+<section class="grad-bg relative">
+  <div class="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:pt-24">
+    <div class="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+          <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span> Open-source · MIT
+        </span>
+        <h1 class="display mt-4 text-5xl font-semibold leading-[1.05] text-ink-900 sm:text-6xl lg:text-7xl">
+          A modern shop for <span class="grad-text">beauty &amp; cosmetics</span>.
+        </h1>
+        <p class="mt-5 max-w-xl text-base text-ink-600 sm:text-lg">
+          A full-stack e-commerce reference: Django REST API, a Next.js storefront with stories,
+          customer &amp; admin panels, full-text Elasticsearch search, Celery workers, and
+          everything containerized. Built to be easy to read and easy to extend.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#start" class="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-brand-700">
+            Get started <span aria-hidden>→</span>
+          </a>
+          <a href="#storefront" class="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-5 py-2.5 text-sm font-semibold hover:bg-ink-50">
+            See the storefront
+          </a>
+        </div>
+        <dl class="mt-8 grid max-w-md grid-cols-3 gap-4">
+          <div><dt class="text-xs text-ink-500">Backend</dt><dd class="mt-1 font-semibold">Django 5.2</dd></div>
+          <div><dt class="text-xs text-ink-500">Frontend</dt><dd class="mt-1 font-semibold">Next.js 14</dd></div>
+          <div><dt class="text-xs text-ink-500">Search</dt><dd class="mt-1 font-semibold">Elasticsearch 8</dd></div>
+        </dl>
+      </div>
+
+      <!-- Hero mockup: storefront homepage -->
+      <div class="relative">
+        <div class="absolute -inset-6 -z-10 rounded-[28px] bg-gradient-to-br from-brand-100 via-white to-accent-50 blur-2xl opacity-70"></div>
+        <div class="hairline rounded-2xl bg-white shadow-2xl ring-1 ring-ink-100 overflow-hidden">
+          <!-- browser chrome -->
+          <div class="flex items-center gap-1.5 border-b border-ink-100 px-4 py-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span class="mx-auto rounded-md bg-ink-100 px-3 py-0.5 mono text-[11px] text-ink-600">localhost — beauty</span>
+          </div>
+          <!-- mock storefront -->
+          <div class="p-4">
+            <div class="flex items-center gap-2 border-b border-ink-100 pb-3">
+              <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">B</span>
+              <span class="display text-lg font-semibold">beauty</span>
+              <span class="ml-auto rounded-full bg-ink-100 px-3 py-1 text-[10px]">Search products…</span>
+            </div>
+            <!-- stories -->
+            <div class="my-3 flex gap-3 overflow-hidden">
+              <!-- stories ring -->
+              <template id="story-tpl"></template>
+              <span class="flex w-14 flex-col items-center gap-1">
+                <span class="block rounded-full bg-gradient-to-tr from-brand-500 via-amber-400 to-brand-300 p-[2px]"><span class="block h-12 w-12 rounded-full bg-gradient-to-br from-brand-100 to-brand-50"></span></span>
+                <span class="text-[9px] text-ink-700">Skincare</span>
+              </span>
+              <span class="flex w-14 flex-col items-center gap-1">
+                <span class="block rounded-full bg-gradient-to-tr from-brand-500 via-amber-400 to-brand-300 p-[2px]"><span class="block h-12 w-12 rounded-full bg-gradient-to-br from-amber-100 to-amber-50"></span></span>
+                <span class="text-[9px] text-ink-700">New</span>
+              </span>
+              <span class="flex w-14 flex-col items-center gap-1">
+                <span class="block rounded-full bg-gradient-to-tr from-brand-500 via-amber-400 to-brand-300 p-[2px]"><span class="block h-12 w-12 rounded-full bg-gradient-to-br from-rose-100 to-rose-50"></span></span>
+                <span class="text-[9px] text-ink-700">Summer</span>
+              </span>
+              <span class="flex w-14 flex-col items-center gap-1">
+                <span class="block rounded-full bg-gradient-to-tr from-brand-500 via-amber-400 to-brand-300 p-[2px]"><span class="block h-12 w-12 rounded-full bg-gradient-to-br from-purple-100 to-purple-50"></span></span>
+                <span class="text-[9px] text-ink-700">Hair</span>
+              </span>
+              <span class="flex w-14 flex-col items-center gap-1">
+                <span class="block rounded-full bg-gradient-to-tr from-brand-500 via-amber-400 to-brand-300 p-[2px]"><span class="block h-12 w-12 rounded-full bg-gradient-to-br from-emerald-100 to-emerald-50"></span></span>
+                <span class="text-[9px] text-ink-700">Gifts</span>
+              </span>
+            </div>
+            <!-- hero banner -->
+            <div class="relative h-28 overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 via-brand-400 to-amber-400">
+              <div class="absolute inset-0 flex items-center px-4">
+                <div>
+                  <div class="text-[10px] font-medium text-white/85">Editor's pick</div>
+                  <div class="display text-lg font-semibold text-white">Summer Glow Edit</div>
+                  <span class="mt-1 inline-flex rounded-full bg-white px-2 py-0.5 text-[9px] font-semibold">Shop now →</span>
+                </div>
+              </div>
+            </div>
+            <!-- product grid -->
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              <ProductTile color="from-rose-100 to-rose-50" pct="−20%" name="Glow Serum" price="$29.90"></ProductTile>
+              <ProductTile color="from-amber-100 to-amber-50" pct="" name="Matte Lipstick" price="$18.00"></ProductTile>
+              <ProductTile color="from-emerald-100 to-emerald-50" pct="−15%" name="Sunscreen SPF50" price="$26.50"></ProductTile>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- mini SVG / web-component for product tiles inside hero -->
+<script>
+  customElements.define('product-tile', class extends HTMLElement {
+    connectedCallback() {
+      const c = this.getAttribute('color') || 'from-ink-100 to-ink-50';
+      const pct = this.getAttribute('pct');
+      const name = this.getAttribute('name') || 'Product';
+      const price = this.getAttribute('price') || '$0.00';
+      this.innerHTML = `
+        <div class="overflow-hidden rounded-lg ring-1 ring-ink-100">
+          <div class="relative h-16 bg-gradient-to-br ${c}">
+            ${pct ? `<span class="absolute left-1 top-1 rounded bg-brand-600 px-1.5 py-0.5 text-[8px] font-bold text-white">${pct}</span>` : ''}
+          </div>
+          <div class="p-1.5">
+            <div class="line-clamp-1 text-[10px] font-medium text-ink-900">${name}</div>
+            <div class="mt-0.5 text-[10px] font-bold text-ink-900">${price}</div>
+          </div>
+        </div>`;
+    }
+  });
+  // Replace JSX-ish ProductTile tags with the custom element
+  document.querySelectorAll('ProductTile').forEach(el => {
+    const t = document.createElement('product-tile');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── FEATURE STRIP ─────────────────────────── -->
+<section id="features" class="anchor border-y border-ink-100 bg-ink-50">
+  <div class="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <Feat title="Stories" desc="Instagram-style highlights with image/video slides, CTA, and view tracking."></Feat>
+    <Feat title="Smart search" desc="Elasticsearch full-text with facets, fuzzy match, and autocomplete."></Feat>
+    <Feat title="Async tasks" desc="Celery worker + beat for background jobs and scheduled work."></Feat>
+    <Feat title="COD checkout" desc="Cash on delivery flow — no external payment dependencies."></Feat>
+  </div>
+</section>
+<script>
+  customElements.define('feat', class extends HTMLElement {
+    connectedCallback() {
+      const title = this.getAttribute('title');
+      const desc  = this.getAttribute('desc');
+      this.innerHTML = `
+        <div>
+          <div class="display text-lg font-semibold text-ink-900">${title}</div>
+          <p class="mt-1 text-sm text-ink-600">${desc}</p>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('Feat').forEach(el => {
+    const t = document.createElement('feat');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: STOREFRONT ─────────────────────────── -->
+<section id="storefront" class="anchor mx-auto max-w-7xl px-4 py-20 sm:px-6">
+  <div class="grid items-center gap-10 lg:grid-cols-2">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Storefront · public</span>
+      <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">A storefront customers actually enjoy.</h2>
+      <p class="mt-3 text-ink-600">Sticky header with live autocomplete, story highlights, hero slider with promo cards,
+        a category grid, curated product carousels, a 6-step skincare guide, brand showcase, and a clean editorial close.</p>
+      <ul class="mt-6 grid gap-2 text-sm">
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Server components for SEO + client components for interactivity</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Cart works for guests and authenticated users (auto-merged on login)</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>JWT auth with single-flight refresh — no surprise logouts</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Skeleton states + optimistic UI everywhere</li>
+      </ul>
+    </div>
+
+    <!-- Product detail mockup -->
+    <div class="hairline rounded-2xl bg-white p-4 shadow-xl ring-1 ring-ink-100">
+      <div class="grid grid-cols-[80px_1fr] gap-3">
+        <div class="space-y-1.5">
+          <div class="aspect-square rounded-lg bg-gradient-to-br from-brand-200 to-brand-100"></div>
+          <div class="aspect-square rounded-lg bg-gradient-to-br from-amber-100 to-amber-50"></div>
+          <div class="aspect-square rounded-lg bg-gradient-to-br from-rose-200 to-rose-100"></div>
+        </div>
+        <div>
+          <div class="aspect-square rounded-xl bg-gradient-to-br from-brand-300 via-brand-200 to-amber-200">
+            <span class="m-3 inline-flex rounded-full bg-brand-600 px-2 py-0.5 text-[9px] font-bold text-white">−25% OFF</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-[10px] font-semibold tracking-wider text-brand-700">AQUAGLOW</div>
+            <div class="mt-1 text-sm font-semibold">Hydrating Glow Serum</div>
+            <div class="mt-1 flex items-center gap-1 text-[10px] text-ink-500">
+              <span class="text-amber-500">★★★★★</span> 4.8 (124)
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-lg font-bold">$29.90</span>
+              <span class="text-[10px] text-ink-400 line-through">$39.90</span>
+            </div>
+            <div class="mt-2 flex gap-1.5">
+              <span class="rounded-md border-2 border-brand-500 bg-brand-50 px-2 py-1 text-[10px] font-medium text-brand-700">50ml</span>
+              <span class="rounded-md border border-ink-200 px-2 py-1 text-[10px]">30ml</span>
+            </div>
+            <button class="mt-3 w-full rounded-md bg-brand-600 py-1.5 text-[11px] font-semibold text-white">Add to cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION: ADMIN PANEL ─────────────────────────── -->
+<section id="admin" class="anchor border-y border-ink-100 bg-ink-50">
+  <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+    <!-- Admin mockup -->
+    <div class="order-2 lg:order-1">
+      <div class="hairline overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-ink-100">
+        <div class="flex">
+          <aside class="w-40 border-r border-ink-100 bg-white p-3">
+            <div class="display mb-3 text-sm font-semibold">Beauty <span class="text-ink-400">admin</span></div>
+            <ul class="space-y-0.5 text-[11px]">
+              <li class="rounded-md bg-brand-50 px-2 py-1.5 font-medium text-brand-700">Dashboard</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Products</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Categories</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Brands</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Orders</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Stories</li>
+              <li class="rounded-md px-2 py-1.5 text-ink-700">Banners</li>
+            </ul>
+          </aside>
+          <div class="flex-1 p-3">
+            <div class="display text-sm font-semibold">Dashboard</div>
+            <div class="mt-3 grid grid-cols-4 gap-2">
+              <Stat label="Products" value="20"></Stat>
+              <Stat label="Customers" value="143"></Stat>
+              <Stat label="Orders" value="29"></Stat>
+              <Stat label="Revenue" value="$3.4k"></Stat>
+            </div>
+            <div class="mt-3 rounded-lg border border-ink-100">
+              <div class="border-b border-ink-100 bg-ink-50 px-2 py-1.5 text-[10px] font-semibold">Recent orders</div>
+              <div class="divide-y divide-ink-50 text-[10px]">
+                <div class="flex justify-between px-2 py-1.5"><span class="font-medium">BTY-A12F</span><span>Sara</span><span class="text-emerald-600">delivered</span><span>$84.50</span></div>
+                <div class="flex justify-between px-2 py-1.5"><span class="font-medium">BTY-7C3E</span><span>Maria</span><span class="text-blue-600">shipped</span><span>$162.00</span></div>
+                <div class="flex justify-between px-2 py-1.5"><span class="font-medium">BTY-9B4A</span><span>John</span><span class="text-amber-600">pending</span><span>$45.50</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-1 lg:order-2">
+      <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Admin · staff-only</span>
+      <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">An admin panel built with Next.js — not Django admin.</h2>
+      <p class="mt-3 text-ink-600">Manage your catalog, moderate reviews, transition orders through their lifecycle,
+        and publish stories &amp; banners from the same UI customers see. Authentication is gated by Django's
+        <code class="mono rounded bg-ink-100 px-1 text-[12px]">is_staff</code> flag.</p>
+      <ul class="mt-6 grid gap-2 text-sm">
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Product CRUD with variants, attributes, images</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Drag-able MPTT category tree</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Order state-machine transitions with audit log</li>
+        <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Story + slide editor with media uploads</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script>
+  customElements.define('stat-tile', class extends HTMLElement {
+    connectedCallback() {
+      const label = this.getAttribute('label');
+      const value = this.getAttribute('value');
+      this.innerHTML = `
+        <div class="rounded-lg border border-ink-100 p-2">
+          <div class="text-[9px] text-ink-500">${label}</div>
+          <div class="display mt-0.5 text-base font-semibold">${value}</div>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('Stat').forEach(el => {
+    const t = document.createElement('stat-tile');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: STACK ─────────────────────────── -->
+<section id="stack" class="anchor mx-auto max-w-7xl px-4 py-20 sm:px-6">
+  <div class="text-center">
+    <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Stack</span>
+    <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Boring, proven tech — choices you don't have to defend.</h2>
+    <p class="mx-auto mt-3 max-w-xl text-ink-600">Every piece is mainstream, well-documented, and battle-tested.</p>
+  </div>
+
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Tech name="Django 5.2"        sub="Web framework"            color="emerald"></Tech>
+    <Tech name="Django REST"       sub="API layer"                color="emerald"></Tech>
+    <Tech name="PostgreSQL 16"     sub="Primary database"         color="blue"></Tech>
+    <Tech name="Redis 7"           sub="Cache + Celery broker"    color="red"></Tech>
+    <Tech name="Elasticsearch 8"   sub="Full-text search"         color="amber"></Tech>
+    <Tech name="Celery + Beat"     sub="Async + scheduled jobs"   color="green"></Tech>
+    <Tech name="Next.js 14"        sub="App router, SSR + CSR"    color="ink"></Tech>
+    <Tech name="React 18"          sub="UI library"               color="blue"></Tech>
+    <Tech name="Tailwind CSS 3"    sub="Utility-first styling"    color="sky"></Tech>
+    <Tech name="TanStack Query"    sub="Server state"             color="red"></Tech>
+    <Tech name="Zustand"           sub="Client state"             color="amber"></Tech>
+    <Tech name="Docker Compose"    sub="Dev + prod orchestration" color="blue"></Tech>
+    <Tech name="Nginx + Gunicorn"  sub="Production serving"       color="green"></Tech>
+    <Tech name="SimpleJWT"         sub="Token authentication"     color="purple"></Tech>
+    <Tech name="MPTT"              sub="Nested category tree"     color="ink"></Tech>
+  </div>
+</section>
+<script>
+  const ringColors = {
+    emerald:"ring-emerald-100 bg-emerald-50 text-emerald-700",
+    blue:   "ring-blue-100 bg-blue-50 text-blue-700",
+    red:    "ring-red-100 bg-red-50 text-red-700",
+    amber:  "ring-amber-100 bg-amber-50 text-amber-700",
+    green:  "ring-green-100 bg-green-50 text-green-700",
+    ink:    "ring-ink-200 bg-ink-50 text-ink-800",
+    sky:    "ring-sky-100 bg-sky-50 text-sky-700",
+    purple: "ring-purple-100 bg-purple-50 text-purple-700",
+  };
+  customElements.define('tech-card', class extends HTMLElement {
+    connectedCallback() {
+      const c = ringColors[this.getAttribute('color')] || ringColors.ink;
+      this.innerHTML = `
+        <div class="flex items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-md">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg ring-1 ${c} mono text-xs font-bold">${this.getAttribute('name').split(' ')[0].slice(0,2).toUpperCase()}</span>
+          <div>
+            <div class="text-sm font-semibold">${this.getAttribute('name')}</div>
+            <div class="text-xs text-ink-500">${this.getAttribute('sub')}</div>
+          </div>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('Tech').forEach(el => {
+    const t = document.createElement('tech-card');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: ARCHITECTURE / CODE ─────────────────────────── -->
+<section class="border-y border-ink-100 bg-ink-900 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <div class="text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90">Architecture</span>
+      <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Eight services, one <span class="grad-text">docker compose up</span>.</h2>
+    </div>
+    <div class="mt-12 grid items-start gap-8 lg:grid-cols-[1fr_1.1fr]">
+      <pre class="mono overflow-auto rounded-2xl bg-ink-800 p-5 text-[13px] leading-relaxed text-ink-100 ring-1 ring-white/10"><span class="text-ink-400"># Start the whole stack</span>
+$ docker compose up -d --build
+
+ <span class="text-emerald-400">✔</span> postgres        <span class="text-ink-400">healthy</span>
+ <span class="text-emerald-400">✔</span> redis           <span class="text-ink-400">healthy</span>
+ <span class="text-emerald-400">✔</span> elasticsearch   <span class="text-ink-400">healthy</span>
+ <span class="text-emerald-400">✔</span> backend         <span class="text-ink-400">8000/tcp</span>
+ <span class="text-emerald-400">✔</span> celery_worker   <span class="text-ink-400">running</span>
+ <span class="text-emerald-400">✔</span> celery_beat     <span class="text-ink-400">scheduled</span>
+ <span class="text-emerald-400">✔</span> frontend        <span class="text-ink-400">3000/tcp</span>
+ <span class="text-emerald-400">✔</span> nginx           <span class="text-ink-400">→ :80</span>
+
+$ make seed
+<span class="text-ink-400">→ 20 products · 10 brands · 34 categories · 5 stories</span>
+
+$ make reindex
+<span class="text-ink-400">→ Elasticsearch index 'products' rebuilt</span>
+</pre>
+
+      <div class="rounded-2xl bg-ink-800 p-5 ring-1 ring-white/10">
+        <div class="mb-4 text-sm font-semibold">Request flow</div>
+        <div class="space-y-3 mono text-xs">
+          <div class="flex items-center gap-3"><span class="grid h-7 w-12 place-items-center rounded bg-white/10 text-[10px]">browser</span><span class="text-ink-400">→</span><span class="rounded bg-white/10 px-2 py-1">nginx :80</span></div>
+          <div class="flex items-center gap-3 pl-16"><span class="text-ink-400">↳ /</span><span class="rounded bg-emerald-500/20 px-2 py-1 text-emerald-200">frontend :3000 <span class="text-emerald-400">SSR + CSR</span></span></div>
+          <div class="flex items-center gap-3 pl-16"><span class="text-ink-400">↳ /api</span><span class="rounded bg-rose-500/20 px-2 py-1 text-rose-200">backend :8000 <span class="text-rose-300">DRF + JWT</span></span></div>
+          <div class="flex items-center gap-3 pl-16"><span class="text-ink-400">↳ /media · /static</span><span class="rounded bg-white/10 px-2 py-1 text-white/80">disk volume</span></div>
+          <div class="mt-4 border-t border-white/10 pt-3 text-ink-400">backend connects to:</div>
+          <div class="grid grid-cols-3 gap-2">
+            <span class="rounded bg-blue-500/20 px-2 py-1 text-center text-blue-200">postgres</span>
+            <span class="rounded bg-red-500/20 px-2 py-1 text-center text-red-200">redis</span>
+            <span class="rounded bg-amber-500/20 px-2 py-1 text-center text-amber-200">elasticsearch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── SECTION: DESIGN SYSTEM ─────────────────────────── -->
+<section id="design" class="anchor mx-auto max-w-7xl px-4 py-20 sm:px-6">
+  <div class="text-center">
+    <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Design system</span>
+    <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Coral pink, warm neutrals, gentle motion.</h2>
+    <p class="mx-auto mt-3 max-w-xl text-ink-600">A small, consistent palette. Friendly fonts. Generous spacing.</p>
+  </div>
+
+  <div class="mt-12 grid gap-8 lg:grid-cols-2">
+    <!-- Colors -->
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-ink-100">
+      <div class="display text-lg font-semibold">Brand · coral</div>
+      <div class="mt-3 grid grid-cols-10 gap-1">
+        <Swatch hex="#fff1f3" name="50"></Swatch>
+        <Swatch hex="#ffe1e6" name="100"></Swatch>
+        <Swatch hex="#ffc8d2" name="200"></Swatch>
+        <Swatch hex="#ff9eb1" name="300"></Swatch>
+        <Swatch hex="#fc6884" name="400"></Swatch>
+        <Swatch hex="#f23a5f" name="500"></Swatch>
+        <Swatch hex="#df1f48" name="600"></Swatch>
+        <Swatch hex="#bb1239" name="700"></Swatch>
+        <Swatch hex="#9a1232" name="800"></Swatch>
+        <Swatch hex="#82132f" name="900"></Swatch>
+      </div>
+      <div class="display mt-6 text-lg font-semibold">Ink · warm neutral</div>
+      <div class="mt-3 grid grid-cols-10 gap-1">
+        <Swatch hex="#fafafa" name="50"></Swatch>
+        <Swatch hex="#f3f3f5" name="100"></Swatch>
+        <Swatch hex="#e5e5ea" name="200"></Swatch>
+        <Swatch hex="#cccfd6" name="300"></Swatch>
+        <Swatch hex="#9ea2ad" name="400"></Swatch>
+        <Swatch hex="#71757f" name="500"></Swatch>
+        <Swatch hex="#52555e" name="600"></Swatch>
+        <Swatch hex="#3d4047" name="700"></Swatch>
+        <Swatch hex="#26282c" name="800"></Swatch>
+        <Swatch hex="#15161a" name="900"></Swatch>
+      </div>
+    </div>
+
+    <!-- Typography + components -->
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-ink-100">
+      <div class="display text-lg font-semibold">Typography</div>
+      <div class="mt-3 space-y-3 border-l-4 border-brand-200 pl-4">
+        <div><span class="text-xs text-ink-500">Display · Playfair Display</span><div class="display text-3xl font-semibold">Beauty in every detail.</div></div>
+        <div><span class="text-xs text-ink-500">Body · Inter</span><div class="text-base">The quick brown fox jumps over the lazy dog.</div></div>
+        <div><span class="text-xs text-ink-500">Mono · JetBrains Mono</span><div class="mono text-sm">$ docker compose up</div></div>
+      </div>
+
+      <div class="display mt-6 text-lg font-semibold">Components</div>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button class="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Primary</button>
+        <button class="rounded-full border border-ink-200 bg-white px-4 py-2 text-sm font-semibold">Secondary</button>
+        <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">Pill · rose</span>
+        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">Pill · amber</span>
+        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Pill · emerald</span>
+      </div>
+
+      <div class="mt-4 rounded-xl border border-ink-100 p-3">
+        <div class="text-xs text-ink-500">Card · soft shadow</div>
+        <div class="mt-1 flex items-center gap-3">
+          <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-brand-200 to-brand-100"></div>
+          <div>
+            <div class="text-sm font-semibold">Hydrating Glow Serum</div>
+            <div class="text-xs text-ink-500">AquaGlow · 50ml</div>
+          </div>
+          <div class="ml-auto text-sm font-bold">$29.90</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  customElements.define('color-swatch', class extends HTMLElement {
+    connectedCallback() {
+      const hex = this.getAttribute('hex');
+      const name = this.getAttribute('name');
+      this.innerHTML = `
+        <div class="text-center">
+          <div class="aspect-square rounded-md ring-1 ring-ink-100" style="background:${hex}"></div>
+          <div class="mt-1 text-[9px] text-ink-500">${name}</div>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('Swatch').forEach(el => {
+    const t = document.createElement('color-swatch');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: GET STARTED ─────────────────────────── -->
+<section id="start" class="anchor mx-auto max-w-7xl px-4 py-20 sm:px-6">
+  <div class="rounded-3xl bg-gradient-to-br from-brand-50 via-white to-accent-50 px-6 py-12 sm:px-12 sm:py-16">
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-brand-700 ring-1 ring-brand-100">Get started</span>
+        <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Up and running in 60 seconds.</h2>
+        <p class="mt-3 text-ink-700">Clone the repo, copy the env file, and run one command. Demo data, search index,
+          and a styled storefront are ready out of the box.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="https://github.com/" class="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-brand-700">View on GitHub</a>
+          <a href="#features" class="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-white px-5 py-2.5 text-sm font-semibold hover:bg-ink-50">Explore features</a>
+        </div>
+      </div>
+
+      <pre class="mono overflow-auto rounded-2xl bg-ink-900 p-5 text-[13px] leading-relaxed text-ink-100"><span class="text-ink-400"># 1. Clone &amp; configure</span>
+git clone <span class="text-emerald-300">https://github.com/&lt;you&gt;/beauty.git</span>
+cd beauty
+cp .env.example .env
+
+<span class="text-ink-400"># 2. Boot the stack</span>
+docker compose up -d --build
+
+<span class="text-ink-400"># 3. Seed &amp; index</span>
+make migrate
+make createsuperuser
+make seed
+make reindex
+
+<span class="text-ink-400"># Open http://localhost</span>
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── FOOTER ─────────────────────────── -->
+<footer class="border-t border-ink-100 bg-white">
+  <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-10 sm:px-6 md:flex-row md:items-center">
+    <div class="flex items-center gap-3">
+      <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-600 font-bold text-white">B</span>
+      <div>
+        <div class="display text-lg font-semibold">beauty</div>
+        <div class="text-xs text-ink-500">A full-stack e-commerce reference</div>
+      </div>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-600">
+      <a href="#features"   class="hover:text-brand-700">Features</a>
+      <a href="#storefront" class="hover:text-brand-700">Storefront</a>
+      <a href="#admin"      class="hover:text-brand-700">Admin</a>
+      <a href="#stack"      class="hover:text-brand-700">Stack</a>
+      <a href="#design"     class="hover:text-brand-700">Design</a>
+      <a href="https://github.com/" class="hover:text-brand-700">GitHub</a>
+    </nav>
+
+    <div class="text-xs text-ink-500">
+      © <script>document.write(new Date().getFullYear())</script> · MIT License
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

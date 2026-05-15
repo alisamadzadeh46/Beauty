@@ -15,6 +15,8 @@ and packed with everything a beauty retailer needs out of the box.
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+**[🌐 View the project showcase →](https://your-username.github.io/beauty/)**
+
 </div>
 
 ---

@@ -1,0 +1,2 @@
+# Tell GitHub Pages we don't use Jekyll — just serve the files as-is.
+include: ["index.html"]
