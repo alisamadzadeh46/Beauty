@@ -1,0 +1,169 @@
+# ============================================================
+# Beauty — Git Ignore
+# ============================================================
+
+# ---- Environment & Secrets ---------------------------------
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+*.pem
+*.key
+secrets/
+.secrets/
+
+# ============================================================
+# Python / Django  (backend/)
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Build artifacts
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Django runtime artefacts
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+backend/media/
+backend/staticfiles/
+backend/static/
+celerybeat-schedule
+celerybeat.pid
+
+# Tests & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Linters & type checkers
+.mypy_cache/
+.dmypy.json
+.ruff_cache/
+.pyre/
+.pytype/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ============================================================
+# Node / Next.js  (frontend/)
+# ============================================================
+node_modules/
+.next/
+out/
+.npm/
+.yarn/
+.pnpm-store/
+.yarn-integrity
+yarn-debug.log*
+yarn-error.log*
+npm-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# ESLint / Prettier cache
+.eslintcache
+.prettiercache
+
+# Vercel / Turbo
+.vercel
+.turbo
+
+# ============================================================
+# Docker
+# ============================================================
+docker-volumes/
+*.pid
+
+# ============================================================
+# IDEs / Editors
+# ============================================================
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+.idea/
+*.iml
+*.swp
+*.swo
+*.swn
+*.bak
+*.tmp
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ============================================================
+# OS
+# ============================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+
+# ============================================================
+# Backups & temporary
+# ============================================================
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+tmp/
+temp/
+.cache/

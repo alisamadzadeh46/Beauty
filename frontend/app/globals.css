@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap");
+
+:root {
+  --background: #ffffff;
+  --foreground: #15161a;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  h1, h2, h3 { letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5
+           text-sm font-semibold transition focus:outline-none focus:ring-2
+           focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary   { @apply btn bg-brand-600 text-white shadow-soft hover:bg-brand-700 focus:ring-brand-400; }
+  .btn-secondary { @apply btn bg-ink-100 text-ink-900 hover:bg-ink-200 focus:ring-ink-300; }
+  .btn-outline   { @apply btn border border-ink-200 bg-white hover:bg-ink-50; }
+  .btn-ghost     { @apply btn hover:bg-ink-100; }
+
+  .input {
+    @apply w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-sm
+           placeholder:text-ink-400 focus:border-brand-400 focus:outline-none
+           focus:ring-4 focus:ring-brand-100 transition;
+  }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink-700; }
+
+  .card { @apply rounded-2xl border border-ink-100 bg-white shadow-soft; }
+  .card-hover { @apply transition hover:-translate-y-0.5 hover:shadow-pop; }
+
+  .container-page { @apply mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8; }
+
+  .section-title {
+    @apply font-display text-2xl font-semibold text-ink-900 sm:text-[28px];
+  }
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .pill-rose { @apply pill bg-brand-50 text-brand-700; }
+  .pill-amber { @apply pill bg-accent-50 text-accent-500; }
+  .pill-emerald { @apply pill bg-emerald-50 text-emerald-600; }
+  .pill-ink { @apply pill bg-ink-100 text-ink-700; }
+
+  .skeleton {
+    @apply animate-shimmer rounded-lg bg-gradient-to-r from-ink-100 via-ink-50 to-ink-100 bg-[length:200%_100%];
+  }
+
+  /* nice scrollbar for horizontal carousels */
+  .scroll-row {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(229 229 234) transparent;
+  }
+  .scroll-row::-webkit-scrollbar { height: 6px; }
+  .scroll-row::-webkit-scrollbar-thumb {
+    background-color: rgb(229 229 234);
+    border-radius: 9999px;
+  }
+}

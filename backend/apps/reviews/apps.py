@@ -1,0 +1,9 @@
+from django.apps import AppConfig
+
+
+class ReviewsConfig(AppConfig):
+    name = "apps.reviews"
+    verbose_name = "Reviews"
+
+    def ready(self) -> None:
+        from . import signals  # noqa: F401
