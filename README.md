@@ -280,7 +280,7 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Made with 💄 by the Beauty team
+Made with Ali
 
 ⭐ Star this repo if you find it useful!
 
