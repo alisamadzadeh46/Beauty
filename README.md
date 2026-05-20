@@ -165,7 +165,6 @@ canonical, and font hosting.
 > Requirements: **Docker Desktop** with Compose v2. ~4 GB RAM for Elasticsearch.
 
 ```bash
-git clone https://github.com/<your-username>/beauty.git
 cd beauty
 cp .env.example .env
 
