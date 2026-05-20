@@ -37,6 +37,7 @@ THIRD_PARTY_APPS = [
     "mptt",
     "django_elasticsearch_dsl",
     "django_celery_beat",
+    "axes",  # brute-force protection for Django admin
 ]
 
 LOCAL_APPS = [
@@ -64,7 +65,22 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # axes must be last so it can see the authenticated user.
+    "axes.middleware.AxesMiddleware",
 ]
+
+AUTHENTICATION_BACKENDS = [
+    # axes wraps the default backend so failed logins get tracked.
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# ---- django-axes (brute-force protection) -----------------------------
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1  # hours
+AXES_LOCKOUT_PARAMETERS = ["ip_address", "username"]
+AXES_RESET_ON_SUCCESS = True
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
 
 # ---- Templates ---------------------------------------------------------
 TEMPLATES = [
@@ -149,7 +165,16 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "200/min", "user": "1000/min"},
+    # Scoped rates: `auth` is for sensitive login/register endpoints (extra
+    # tight, in addition to nginx rate limiting), `cart` for add-to-cart spam,
+    # `review` for review-bombing.
+    "DEFAULT_THROTTLE_RATES": {
+        "anon":   "200/min",
+        "user":   "1000/min",
+        "auth":   "10/min",
+        "cart":   "60/min",
+        "review": "20/min",
+    },
 }
 
 SPECTACULAR_SETTINGS = {

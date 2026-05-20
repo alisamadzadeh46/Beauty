@@ -4,6 +4,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.common.cache import CachedReadMixin
 from apps.common.permissions import IsAdminOrReadOnly
 
 from .models import Story, StorySlide, StoryView
@@ -15,11 +16,13 @@ from .serializers import (
 )
 
 
-class StoryViewSet(viewsets.ModelViewSet):
+class StoryViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Story.objects.all()
     serializer_class = StoryDetailSerializer
     lookup_field = "slug"
     permission_classes = [IsAdminOrReadOnly]
+    cache_prefix = "stories:story"
+    cache_timeout = 60 * 5
 
     def get_queryset(self):
         qs = Story.objects.prefetch_related("slides__linked_product")

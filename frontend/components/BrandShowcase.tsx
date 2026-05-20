@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
+import { imgSrc } from "@/lib/image";
 import type { Brand } from "@/types";
 
 export function BrandShowcase({ brands }: { brands: Brand[] }) {
@@ -25,10 +27,13 @@ export function BrandShowcase({ brands }: { brands: Brand[] }) {
             className="card group flex aspect-[3/2] items-center justify-center p-4 transition card-hover"
           >
             {b.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={b.logo}
-                alt={b.name}
+              <Image
+                src={imgSrc(b.logo)}
+                alt={`${b.name} logo`}
+                width={64}
+                height={64}
+                sizes="64px"
+                quality={70}
                 className="h-16 w-16 object-contain transition group-hover:scale-105"
               />
             ) : (

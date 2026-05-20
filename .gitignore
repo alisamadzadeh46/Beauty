@@ -8,10 +8,14 @@
 .env.*.local
 .env.production
 .env.development
+.env.staging
 *.pem
 *.key
+*.crt
+*.cert
 secrets/
 .secrets/
+credentials.json
 
 # ============================================================
 # Python / Django  (backend/)
@@ -22,19 +26,21 @@ __pycache__/
 *.so
 .Python
 
-# Build artifacts
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
+# Python build artifacts — anchored to project root so they don't shadow
+# `frontend/lib`, `frontend/build`, `backend/dist` etc. The leading `/` is
+# what restricts each pattern to the repo root only.
+/build/
+/develop-eggs/
+/dist/
+/downloads/
+/eggs/
+/.eggs/
+/lib/
+/lib64/
+/parts/
+/sdist/
+/var/
+/wheels/
 *.egg-info/
 .installed.cfg
 *.egg
@@ -57,6 +63,7 @@ backend/staticfiles/
 backend/static/
 celerybeat-schedule
 celerybeat.pid
+celerybeat-schedule.*
 
 # Tests & coverage
 .pytest_cache/
@@ -84,6 +91,7 @@ coverage.xml
 # ============================================================
 node_modules/
 .next/
+.next/cache/
 out/
 .npm/
 .yarn/
@@ -96,36 +104,70 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ESLint / Prettier cache
+# Bundle analyzer / build profiling
+analyze/
+.next-bundle-stats.json
+
+# ESLint / Prettier / Stylelint cache
 .eslintcache
 .prettiercache
+.stylelintcache
 
-# Vercel / Turbo
+# Vercel / Turbo / Netlify
 .vercel
 .turbo
+.netlify
+
+# Playwright / test artifacts
+playwright-report/
+playwright/.cache/
+test-results/
+e2e/screenshots/
 
 # ============================================================
 # Docker
 # ============================================================
 docker-volumes/
 *.pid
+# Staging / prod local data folders if anyone mounts to host instead of named volume
+staging_data/
+prod_data/
 
 # ============================================================
 # IDEs / Editors
 # ============================================================
+# VSCode (allow workspace settings as templates)
 .vscode/
 !.vscode/settings.json.example
 !.vscode/extensions.json
+
+# JetBrains
 .idea/
 *.iml
+.idea_modules/
+
+# Vim / Neovim
 *.swp
 *.swo
 *.swn
-*.bak
-*.tmp
 *~
+
+# Sublime
 *.sublime-project
 *.sublime-workspace
+
+# Other editors / AI assistants
+.cursor/
+.windsurfrules
+.aider*
+.continue/
+.claude/
+CLAUDE.md
+.specstory/
+
+# Temp file extensions
+*.bak
+*.tmp
 
 # ============================================================
 # OS
@@ -151,6 +193,8 @@ ehthumbs_vista.db
 Desktop.ini
 $RECYCLE.BIN/
 *.lnk
+*.url
+*.cab
 
 # Linux
 .directory
@@ -167,3 +211,30 @@ $RECYCLE.BIN/
 tmp/
 temp/
 .cache/
+
+# ============================================================
+# Project-specific scratch / generated
+# ============================================================
+# Frame dumps from video recordings (ffmpeg output)
+frame_*.png
+screenshots/
+recordings/
+*.mp4
+*.webm
+*.mov
+
+# Ad-hoc test output
+/tmp/*.html
+/tmp/*.js
+/tmp/*.bin
+
+# Lighthouse reports if dumped locally
+lighthouse-*.html
+lighthouse-*.json
+.lighthouseci/
+
+# ============================================================
+# DO NOT IGNORE (kept for clarity)
+# ============================================================
+# !frontend/package-lock.json   — uncomment if you decide to track the lock file
+# !backend/poetry.lock          — uncomment if you switch to poetry

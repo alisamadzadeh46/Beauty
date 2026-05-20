@@ -3,6 +3,7 @@ from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.common.cache import CachedReadMixin
 from apps.common.permissions import IsAdminOrReadOnly
 
 from .filters import ProductFilter
@@ -28,19 +29,23 @@ from .serializers import (
 )
 
 
-class CategoryViewSet(viewsets.ModelViewSet):
+class CategoryViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Category.objects.filter(is_active=True)
     serializer_class = CategorySerializer
     lookup_field = "slug"
     permission_classes = [IsAdminOrReadOnly]
+    cache_prefix = "catalog:category"
+    cache_timeout = 60 * 10  # categories barely change
 
     @action(detail=False)
     def tree(self, request):
-        roots = Category.objects.filter(parent__isnull=True, is_active=True)
-        return Response(CategorySerializer(roots, many=True).data)
+        def build():
+            roots = Category.objects.filter(parent__isnull=True, is_active=True)
+            return Response(CategorySerializer(roots, many=True).data)
+        return self.cache_action(request, "tree", build)
 
 
-class BrandViewSet(viewsets.ModelViewSet):
+class BrandViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Brand.objects.all()
     serializer_class = BrandSerializer
     lookup_field = "slug"
@@ -48,22 +53,26 @@ class BrandViewSet(viewsets.ModelViewSet):
     filterset_fields = ["is_featured"]
     search_fields = ["name"]
     ordering_fields = ["name", "created_at"]
+    cache_prefix = "catalog:brand"
+    cache_timeout = 60 * 10
 
 
-class TagViewSet(viewsets.ModelViewSet):
+class TagViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
     lookup_field = "slug"
     permission_classes = [IsAdminOrReadOnly]
+    cache_prefix = "catalog:tag"
 
 
-class AttributeViewSet(viewsets.ModelViewSet):
+class AttributeViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Attribute.objects.prefetch_related("values")
     serializer_class = AttributeSerializer
     permission_classes = [IsAdminOrReadOnly]
+    cache_prefix = "catalog:attribute"
 
 
-class ProductViewSet(viewsets.ModelViewSet):
+class ProductViewSet(CachedReadMixin, viewsets.ModelViewSet):
     queryset = Product.objects.all()
     permission_classes = [IsAdminOrReadOnly]
     lookup_field = "slug"
@@ -71,6 +80,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     search_fields = ["name", "short_description", "description", "brand__name"]
     ordering_fields = ["created_at", "published_at", "rating_avg", "rating_count", "name"]
     ordering = ["-created_at"]
+    cache_prefix = "catalog:product"
 
     def get_queryset(self):
         qs = Product.objects.select_related("brand", "category").prefetch_related(
@@ -91,24 +101,30 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     @action(detail=False)
     def featured(self, request):
-        qs = self.get_queryset().filter(is_featured=True)[:12]
-        page = self.paginate_queryset(qs)
-        serializer = ProductListSerializer(page or qs, many=True)
-        return self.get_paginated_response(serializer.data) if page else Response(serializer.data)
+        def build():
+            qs = self.get_queryset().filter(is_featured=True)[:12]
+            page = self.paginate_queryset(qs)
+            serializer = ProductListSerializer(page or qs, many=True)
+            return self.get_paginated_response(serializer.data) if page else Response(serializer.data)
+        return self.cache_action(request, "featured", build)
 
     @action(detail=False)
     def best_sellers(self, request):
-        qs = self.get_queryset().order_by("-rating_count")[:12]
-        return Response(ProductListSerializer(qs, many=True).data)
+        def build():
+            qs = self.get_queryset().order_by("-rating_count")[:12]
+            return Response(ProductListSerializer(qs, many=True).data)
+        return self.cache_action(request, "best_sellers", build)
 
     @action(detail=False)
     def on_sale(self, request):
-        from django.db.models import F
-        qs = self.get_queryset().filter(
-            variants__compare_at_price__isnull=False,
-            variants__compare_at_price__gt=F("variants__price"),
-        ).distinct()[:12]
-        return Response(ProductListSerializer(qs, many=True).data)
+        def build():
+            from django.db.models import F
+            qs = self.get_queryset().filter(
+                variants__compare_at_price__isnull=False,
+                variants__compare_at_price__gt=F("variants__price"),
+            ).distinct()[:12]
+            return Response(ProductListSerializer(qs, many=True).data)
+        return self.cache_action(request, "on_sale", build)
 
 
 class ProductImageViewSet(viewsets.ModelViewSet):

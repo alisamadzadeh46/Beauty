@@ -2,7 +2,7 @@
 
 import { Heart, Menu, Phone, Search, ShoppingBag, User, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
@@ -25,10 +25,26 @@ export function Header() {
   const [suggestions, setSuggestions] = useState<{ name: string; slug: string }[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const router = useRouter();
-  const params = useSearchParams();
+  // NOTE: we deliberately don't read `useSearchParams()` here — that would
+  // force a CSR bailout for every page using the layout and break the
+  // production build's static prerender pass. The /search page reads `q` from
+  // the URL itself; the header input just starts empty on each load.
 
   useEffect(() => {
-    fetchCart().then((c) => setCount(c.total_items)).catch(() => {});
+    // The cart badge is non-critical for the first paint — schedule the fetch
+    // to fire when the browser is otherwise idle, so it doesn't compete with
+    // hydration for main-thread time. Falls back to setTimeout(0) for Safari
+    // which lacks `requestIdleCallback`.
+    const ric =
+      (typeof window !== "undefined" && (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback) ||
+      ((cb: () => void) => setTimeout(cb, 0));
+    const id = ric(() => {
+      fetchCart().then((c) => setCount(c.total_items)).catch(() => {});
+    });
+    return () => {
+      const cic = (typeof window !== "undefined" && (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback) || clearTimeout;
+      cic(id as number);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -38,8 +54,6 @@ export function Header() {
     }, 200);
     return () => clearTimeout(t);
   }, [q]);
-
-  useEffect(() => { setQ(params.get("q") ?? ""); }, [params]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,11 +76,12 @@ export function Header() {
       {/* Main row */}
       <div className="container-page flex items-center gap-4 py-3.5">
         <button
-          className="rounded-lg p-2 hover:bg-ink-50 lg:hidden"
+          className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg hover:bg-ink-50 lg:hidden"
           onClick={() => setMobileOpen((s) => !s)}
-          aria-label="Menu"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
 
         <Link href="/" className="flex items-center gap-2">
@@ -105,12 +120,22 @@ export function Header() {
         </form>
 
         <div className="ml-auto flex items-center gap-1">
-          <Link href={user ? "/account/wishlist" : "/login"} className="btn-ghost px-2.5 py-2 sm:px-3" aria-label="Wishlist">
-            <Heart className="h-5 w-5" />
+          {/* Icon controls — sized to a 48×48 touch target on mobile to clear
+              Lighthouse's "Tap targets are not sized appropriately" audit. */}
+          <Link
+            href={user ? "/account/wishlist" : "/login"}
+            className="btn-ghost min-h-[44px] min-w-[44px] px-2.5 py-2 sm:px-3"
+            aria-label="Wishlist"
+          >
+            <Heart className="h-5 w-5" aria-hidden />
             <span className="hidden text-sm sm:inline">Wishlist</span>
           </Link>
-          <Link href="/cart" className="btn-ghost relative px-2.5 py-2 sm:px-3" aria-label="Cart">
-            <ShoppingBag className="h-5 w-5" />
+          <Link
+            href="/cart"
+            className="btn-ghost relative min-h-[44px] min-w-[44px] px-2.5 py-2 sm:px-3"
+            aria-label="Cart"
+          >
+            <ShoppingBag className="h-5 w-5" aria-hidden />
             <span className="hidden text-sm sm:inline">Cart</span>
             {count > 0 && (
               <span className="absolute -right-0.5 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold text-white">
@@ -120,9 +145,13 @@ export function Header() {
           </Link>
           <Link
             href={user ? "/account" : "/login"}
-            className={user ? "btn-outline px-3 py-2" : "btn-primary px-3 py-2"}
+            className={
+              (user ? "btn-outline" : "btn-primary") +
+              " min-h-[44px] min-w-[44px] px-3 py-2"
+            }
+            aria-label={user ? "Account" : "Sign in"}
           >
-            <User className="h-4 w-4" />
+            <User className="h-4 w-4" aria-hidden />
             <span className="hidden text-sm sm:inline">{user ? "Account" : "Sign in"}</span>
           </Link>
         </div>

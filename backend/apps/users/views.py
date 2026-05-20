@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Address, User
@@ -15,13 +16,18 @@ from .serializers import (
 
 
 class LoginView(TokenObtainPairView):
+    """JWT obtain — extra-tight `auth` scope on top of nginx's 5 req/s zone."""
     serializer_class = TokenWithUserSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -33,6 +39,8 @@ class MeView(generics.RetrieveUpdateAPIView):
 
 
 class ChangePasswordView(generics.GenericAPIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
     serializer_class = ChangePasswordSerializer
     permission_classes = [permissions.IsAuthenticated]
 

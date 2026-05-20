@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
+import Link from "next/link";
 
+import { imgSrc } from "@/lib/image";
 import { fetchFeatured } from "@/lib/queries";
 
 const STEPS = [
@@ -44,10 +46,13 @@ export function RoutineGuide() {
               >
                 <div className="relative h-24 w-24 overflow-hidden rounded-full bg-gradient-to-b from-brand-50 to-white ring-1 ring-brand-100">
                   {product?.primary_image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={product.primary_image}
-                      alt={s.title}
+                    <Image
+                      src={imgSrc(product.primary_image)}
+                      alt=""
+                      width={96}
+                      height={96}
+                      sizes="96px"
+                      quality={70}
                       className="h-full w-full object-cover"
                     />
                   )}

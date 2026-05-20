@@ -1,0 +1,8 @@
+# Target only modern browsers — skips polyfills for Array.at, flat, flatMap,
+# Object.fromEntries, hasOwn, etc. that Lighthouse flags as "Legacy JavaScript".
+# All of these are supported in every browser shipped since 2022.
+> 0.5%
+last 2 versions
+Firefox ESR
+not dead
+not IE 11

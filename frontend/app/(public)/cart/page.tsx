@@ -1,9 +1,12 @@
 "use client";
 
+// Cart is per-user/session — always render on demand, never cache.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
+import { imgSrc } from "@/lib/image";
 import {
   decrementCartItem,
   deleteCartItem,
@@ -42,10 +45,16 @@ export default function CartPage() {
         <ul className="space-y-3">
           {data.items.map((item) => (
             <li key={item.id} className="card flex gap-3 p-3">
-              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md bg-ink-50">
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-ink-50">
                 {item.variant.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.variant.image} alt="" className="h-full w-full object-cover" />
+                  <Image
+                    src={imgSrc(item.variant.image)}
+                    alt=""
+                    fill
+                    sizes="96px"
+                    quality={70}
+                    className="object-cover"
+                  />
                 )}
               </div>
               <div className="flex-1">

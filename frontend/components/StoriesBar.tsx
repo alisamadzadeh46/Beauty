@@ -1,10 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useState } from "react";
 
+import { imgSrc } from "@/lib/image";
 import { fetchStories, fetchStory } from "@/lib/queries";
-import { StoryViewer } from "./StoryViewer";
+
+// StoryViewer is a heavy fullscreen modal with image/video playback — only
+// pulled into the bundle once a user actually opens a story.
+const StoryViewer = dynamic(
+  () => import("./StoryViewer").then((m) => m.StoryViewer),
+  { ssr: false },
+);
 
 export function StoriesBar() {
   const { data } = useQuery({ queryKey: ["stories"], queryFn: fetchStories });
@@ -31,10 +40,13 @@ export function StoriesBar() {
             >
               <span className="relative rounded-full bg-story-ring p-[3px] transition group-hover:scale-105 group-hover:shadow-ring">
                 <span className="block rounded-full bg-white p-[3px]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={s.cover}
-                    alt={s.title}
+                  <Image
+                    src={imgSrc(s.cover)}
+                    alt=""
+                    width={74}
+                    height={74}
+                    sizes="74px"
+                    quality={70}
                     className="h-[74px] w-[74px] rounded-full object-cover"
                   />
                 </span>

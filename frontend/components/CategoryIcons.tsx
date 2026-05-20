@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
+import { imgSrc } from "@/lib/image";
 import type { Category } from "@/types";
 
 export function CategoryIcons({ categories }: { categories: Category[] }) {
@@ -20,10 +22,17 @@ export function CategoryIcons({ categories }: { categories: Category[] }) {
             href={`/products?category=${c.slug}`}
             className="group flex flex-col items-center gap-2 rounded-xl p-2 transition hover:bg-brand-50"
           >
-            <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-gradient-to-b from-brand-50 to-white p-1 ring-1 ring-brand-100 transition group-hover:scale-105 group-hover:ring-brand-300">
+            <span className="relative grid h-[88px] w-[88px] place-items-center overflow-hidden rounded-full bg-gradient-to-b from-brand-50 to-white p-1 ring-1 ring-brand-100 transition group-hover:scale-105 group-hover:ring-brand-300">
               {c.icon ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.icon} alt={c.name} className="h-full w-full rounded-full object-cover" />
+                <Image
+                  src={imgSrc(c.icon)}
+                  alt=""
+                  width={88}
+                  height={88}
+                  sizes="88px"
+                  quality={70}
+                  className="h-full w-full rounded-full object-cover"
+                />
               ) : (
                 <span className="text-3xl">✨</span>
               )}

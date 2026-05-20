@@ -1,0 +1,109 @@
+# Staging environment — production-grade builds + production settings,
+# but on a separate network/volume set with `staging-` names so it can live
+# alongside dev on the same host.
+#
+# Usage:
+#   docker compose -f docker-compose.staging.yml up -d --build
+#   docker compose -f docker-compose.staging.yml exec backend python manage.py migrate
+#   ...then point a separate hostname / port at it.
+#
+# The point of staging is to verify the prod build, asset pipeline, JS bundle
+# sizes, response times, and SEO output — *before* shipping to production.
+
+name: beauty-staging
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - staging_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - staging_redis_data:/data
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes:
+      - staging_elasticsearch_data:/usr/share/elasticsearch/data
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_DEBUG: "0"
+    volumes:
+      - staging_media:/app/media
+      - staging_static:/app/staticfiles
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      elasticsearch: { condition: service_started }
+    command: ["/app/scripts/entrypoint.sh", "web"]
+
+  celery_worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+    volumes:
+      - staging_media:/app/media
+    depends_on:
+      - backend
+    command: ["/app/scripts/entrypoint.sh", "worker"]
+
+  frontend:
+    build:
+      context: ./frontend
+      target: runner   # prod-grade Next.js standalone build
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - backend
+    command: ["node", "server.js"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    # Different host port so dev (80) and staging (8080) can coexist.
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infra/nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - staging_media:/var/www/media:ro
+      - staging_static:/var/www/static:ro
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  staging_postgres_data:
+  staging_redis_data:
+  staging_elasticsearch_data:
+  staging_media:
+  staging_static:

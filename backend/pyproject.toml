@@ -24,6 +24,7 @@ dependencies = [
     "django-mptt>=0.16",
     "django-storages>=1.14",
     "drf-nested-routers>=0.94",
+    "django-axes>=7.0",
 ]
 
 [project.optional-dependencies]

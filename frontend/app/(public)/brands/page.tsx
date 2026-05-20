@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
 import Link from "next/link";
 
+import { imgSrc } from "@/lib/image";
 import { fetchBrands } from "@/lib/queries";
 
 export default function BrandsPage() {
@@ -19,8 +21,15 @@ export default function BrandsPage() {
             className="card flex flex-col items-center p-6 transition hover:border-brand-200"
           >
             {b.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.logo} alt={b.name} className="mb-3 h-16 w-16 object-contain" />
+              <Image
+                src={imgSrc(b.logo)}
+                alt={`${b.name} logo`}
+                width={64}
+                height={64}
+                sizes="64px"
+                quality={70}
+                className="mb-3 h-16 w-16 object-contain"
+              />
             ) : (
               <div className="mb-3 h-16 w-16 rounded-full bg-ink-100" />
             )}

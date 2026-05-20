@@ -1,13 +1,35 @@
+import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
-import { BrandShowcase } from "@/components/BrandShowcase";
-import { CategoryIcons } from "@/components/CategoryIcons";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductRow } from "@/components/ProductRow";
-import { RoutineGuide } from "@/components/RoutineGuide";
-import { StoriesBar } from "@/components/StoriesBar";
-import { TrustBadges } from "@/components/TrustBadges";
+
+// Below-the-fold sections are dynamically imported so they don't contribute
+// to the initial JS bundle. They still server-render on the first request, but
+// their client JS streams in after hydration.
+//
+// Reserved heights match the rendered layout so we don't ship layout shift.
+const StoriesBar = dynamic(
+  () => import("@/components/StoriesBar").then((m) => m.StoriesBar),
+  { loading: () => <div className="h-[110px]" aria-hidden /> },
+);
+const TrustBadges = dynamic(
+  () => import("@/components/TrustBadges").then((m) => m.TrustBadges),
+  { loading: () => <div className="h-[88px]" aria-hidden /> },
+);
+const CategoryIcons = dynamic(
+  () => import("@/components/CategoryIcons").then((m) => m.CategoryIcons),
+  { loading: () => <div className="h-[220px]" aria-hidden /> },
+);
+const RoutineGuide = dynamic(
+  () => import("@/components/RoutineGuide").then((m) => m.RoutineGuide),
+);
+const BrandShowcase = dynamic(
+  () => import("@/components/BrandShowcase").then((m) => m.BrandShowcase),
+);
+import { SITE_ORIGIN } from "@/lib/api";
 import {
   fetchBanners,
   fetchBestSellers,
@@ -16,6 +38,51 @@ import {
   fetchOnSale,
   fetchTopCategories,
 } from "@/lib/queries";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Beauty — Premium Cosmetics & Skincare",
+  description:
+    "Shop authentic beauty, skincare and cosmetics from 1,500+ brands. Free shipping over $50, cash on delivery, and 30-day returns.",
+  alternates: { canonical: SITE_ORIGIN + "/" },
+  openGraph: {
+    title: "Beauty — Premium Cosmetics & Skincare",
+    description:
+      "Shop authentic beauty, skincare and cosmetics from 1,500+ brands. Free shipping over $50, cash on delivery, and 30-day returns.",
+    url: SITE_ORIGIN + "/",
+    type: "website",
+    siteName: "Beauty",
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  name: "Beauty",
+  url: SITE_ORIGIN,
+  logo: SITE_ORIGIN + "/logo.png",
+  description:
+    "A curated online beauty store — 1,500+ brands and 27,000+ products. Authentic, fast, and friendly.",
+  sameAs: [],
+  potentialAction: {
+    "@type": "SearchAction",
+    target: SITE_ORIGIN + "/search?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Beauty",
+  url: SITE_ORIGIN,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: SITE_ORIGIN + "/search?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
+};
 
 async function safe<T>(p: Promise<T>, fallback: T): Promise<T> {
   try { return await p; } catch { return fallback; }
@@ -40,8 +107,27 @@ export default async function HomePage() {
     safe(fetchOnSale(), []),
   ]);
 
+  // NOTE: we used to emit a manual `<link rel="preload" as="image">` for the
+  // hero banner here, but `next/image` with `priority` already does that
+  // automatically (and uses imageSrcSet, which our manual tag couldn't). The
+  // extra hint just caused Lighthouse to flag "preload appears unused".
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      {/* Screen-reader-only h1 so the page has a single, descriptive top
+          heading without disrupting the visual hierarchy. Lighthouse counts
+          missing-h1 against the Accessibility score. */}
+      <h1 className="sr-only">
+        Beauty — premium cosmetics, skincare, makeup, and fragrance
+      </h1>
       <StoriesBar />
       <HeroSlider banners={heroBanners} />
       <TrustBadges />
@@ -95,10 +181,13 @@ export default async function HomePage() {
                 href={b.cta_url || "/products"}
                 className="group relative block overflow-hidden rounded-2xl shadow-soft"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={b.image}
                   alt={b.title}
+                  width={800}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
                   className="h-52 w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/55 via-black/15 to-transparent p-6 text-white">

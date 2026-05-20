@@ -1,9 +1,11 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Percent, Truck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { imgSrc } from "@/lib/image";
 import type { Banner } from "@/types";
 
 export function HeroSlider({ banners }: { banners: Banner[] }) {
@@ -47,7 +49,7 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
             <div className="font-display text-xl font-semibold text-emerald-700">
               Same-day in major cities
             </div>
-            <p className="mt-1 text-xs text-emerald-700/80">
+            <p className="mt-1 text-xs text-emerald-700">
               On orders over $50, every day.
             </p>
           </div>
@@ -63,14 +65,25 @@ export function HeroSlider({ banners }: { banners: Banner[] }) {
           className="flex h-72 transition-transform duration-700 ease-out sm:h-[420px]"
           style={{ transform: `translateX(-${index * 100}%)` }}
         >
-          {banners.map((b) => (
+          {banners.map((b, i) => (
             <Link
               key={b.id}
               href={b.cta_url || "/products"}
               className="relative block h-full w-full shrink-0"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b.image} alt={b.title} className="h-full w-full object-cover" />
+              <Image
+                src={imgSrc(b.image)}
+                alt={b.title}
+                fill
+                // First banner is the homepage LCP element — preloaded in
+                // `app/(public)/page.tsx` AND given `priority` here so Next
+                // emits the right hints. Subsequent slides lazy-load.
+                priority={i === 0}
+                loading={i === 0 ? undefined : "lazy"}
+                sizes="(max-width: 1024px) 100vw, 960px"
+                quality={i === 0 ? 75 : 65}
+                className="object-cover"
+              />
               <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/55 via-black/20 to-transparent p-6 sm:p-12">
                 <div className="max-w-md">
                   {b.subtitle && (

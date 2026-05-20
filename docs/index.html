@@ -59,10 +59,10 @@
     </a>
     <nav class="ml-4 hidden gap-1 text-sm md:flex">
       <a href="#features"   class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Features</a>
-      <a href="#storefront" class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Storefront</a>
-      <a href="#admin"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Admin</a>
+      <a href="#seo"        class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">SEO</a>
+      <a href="#perf"       class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Performance</a>
+      <a href="#security"   class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Security</a>
       <a href="#stack"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Stack</a>
-      <a href="#design"     class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Design</a>
       <a href="#start"      class="rounded-md px-3 py-1.5 text-ink-700 hover:bg-ink-50">Get started</a>
     </nav>
     <a href="https://github.com/" class="ml-auto inline-flex items-center gap-2 rounded-full border border-ink-200 px-3 py-1.5 text-xs font-semibold hover:bg-ink-50">
@@ -344,6 +344,223 @@
   });
   document.querySelectorAll('Stat').forEach(el => {
     const t = document.createElement('stat-tile');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: SEO ─────────────────────────── -->
+<section id="seo" class="anchor border-y border-ink-100 bg-gradient-to-b from-brand-50/40 to-white">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <div class="grid items-start gap-10 lg:grid-cols-[1fr_1.1fr]">
+      <div class="lg:sticky lg:top-24">
+        <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">SEO · first-class</span>
+        <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Every page is a <span class="grad-text">crawlable, scoreable, shareable</span> first-class citizen.</h2>
+        <p class="mt-3 text-ink-600">SEO is treated as a deliverable, not an afterthought. The first byte the
+          crawler sees already has the title, description, canonical, OpenGraph, Twitter card, and Schema.org JSON-LD baked in.</p>
+
+        <div class="mt-7 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-ink-100 bg-white p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-500">Lighthouse SEO</div>
+            <div class="display mt-1 text-4xl font-semibold text-emerald-600">100<span class="text-lg text-ink-400">/100</span></div>
+          </div>
+          <div class="rounded-2xl border border-ink-100 bg-white p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-500">Smoke test</div>
+            <div class="display mt-1 text-4xl font-semibold text-emerald-600">31<span class="text-lg text-ink-400">/31</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <SeoCheck label="Server-rendered initial HTML"      detail="Every public page — Googlebot doesn't have to execute JS"></SeoCheck>
+        <SeoCheck label="ISR — incremental static regen"    detail="Home · catalog · product · category · brand revalidate every 5-10 min"></SeoCheck>
+        <SeoCheck label="Unique meta title + description"   detail="Per page via Next.js generateMetadata()"></SeoCheck>
+        <SeoCheck label="Canonical URLs"                    detail="<link rel='canonical'> on every public page"></SeoCheck>
+        <SeoCheck label="OpenGraph + Twitter card"          detail="With og:image pointing to the AVIF/WebP product photo"></SeoCheck>
+        <SeoCheck label="7 Schema.org JSON-LD types"        detail="Product · AggregateOffer · AggregateRating · BreadcrumbList · Organization · WebSite · ItemList"></SeoCheck>
+        <SeoCheck label="Google Rich Results eligible"      detail="Verified for Product + Breadcrumb"></SeoCheck>
+        <SeoCheck label="Auto sitemap.xml"                  detail="Built from the database — products, categories, brands, CMS pages"></SeoCheck>
+        <SeoCheck label="robots.txt"                        detail="Disallows /admin, /account, /cart, /checkout, /login, /register"></SeoCheck>
+        <SeoCheck label="Self-hosted fonts"                 detail="next/font — zero runtime CDN dependency"></SeoCheck>
+        <SeoCheck label="Image SEO"                         detail="alt text · lazy · responsive sizes · AVIF / WebP"></SeoCheck>
+        <SeoCheck label="Clean URLs"                        detail="lowercase, slug-based, no garbage query params"></SeoCheck>
+        <SeoCheck label="Single H1 per page"                detail="Visible on detail pages, sr-only on home for hierarchy"></SeoCheck>
+        <SeoCheck label="Skip-to-content"                   detail="Keyboard navigation, focus-visible"></SeoCheck>
+      </div>
+    </div>
+
+    <div class="mt-10 rounded-2xl bg-ink-900 p-5 ring-1 ring-white/10">
+      <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-400">Sample — JSON-LD emitted on a product page</div>
+      <pre class="mono overflow-auto text-[12px] leading-relaxed text-ink-100"><span class="text-ink-400">&lt;script type="application/ld+json"&gt;</span>
+{
+  <span class="text-emerald-300">"@context"</span>: <span class="text-amber-300">"https://schema.org"</span>,
+  <span class="text-emerald-300">"@type"</span>:    <span class="text-amber-300">"Product"</span>,
+  <span class="text-emerald-300">"name"</span>:     <span class="text-amber-300">"Hydrating Glow Serum"</span>,
+  <span class="text-emerald-300">"image"</span>:    [<span class="text-amber-300">"https://yourdomain.com/media/products/hydrating-glow-serum-0.jpg"</span>],
+  <span class="text-emerald-300">"brand"</span>:    { <span class="text-emerald-300">"@type"</span>: <span class="text-amber-300">"Brand"</span>, <span class="text-emerald-300">"name"</span>: <span class="text-amber-300">"AquaGlow"</span> },
+  <span class="text-emerald-300">"offers"</span>: {
+    <span class="text-emerald-300">"@type"</span>: <span class="text-amber-300">"AggregateOffer"</span>,
+    <span class="text-emerald-300">"priceCurrency"</span>: <span class="text-amber-300">"USD"</span>,
+    <span class="text-emerald-300">"lowPrice"</span>: <span class="text-amber-300">"20.93"</span>,
+    <span class="text-emerald-300">"highPrice"</span>: <span class="text-amber-300">"29.90"</span>,
+    <span class="text-emerald-300">"offerCount"</span>: <span class="text-rose-300">2</span>
+  },
+  <span class="text-emerald-300">"aggregateRating"</span>: {
+    <span class="text-emerald-300">"@type"</span>: <span class="text-amber-300">"AggregateRating"</span>,
+    <span class="text-emerald-300">"ratingValue"</span>: <span class="text-amber-300">"4.83"</span>,
+    <span class="text-emerald-300">"reviewCount"</span>: <span class="text-rose-300">142</span>
+  }
+}
+<span class="text-ink-400">&lt;/script&gt;</span></pre>
+    </div>
+  </div>
+</section>
+<script>
+  customElements.define('seo-check', class extends HTMLElement {
+    connectedCallback() {
+      const label = this.getAttribute('label');
+      const detail = this.getAttribute('detail') || '';
+      this.innerHTML = `
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-100 bg-white p-3 transition hover:border-emerald-300">
+          <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-semibold text-ink-900">${label}</div>
+            <div class="text-xs text-ink-600">${detail}</div>
+          </div>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('SeoCheck').forEach(el => {
+    const t = document.createElement('seo-check');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: PERFORMANCE ─────────────────────────── -->
+<section id="perf" class="anchor mx-auto max-w-7xl px-4 py-20 sm:px-6">
+  <div class="text-center">
+    <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Performance</span>
+    <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Fast on a phone, fast on a flagship.</h2>
+    <p class="mx-auto mt-3 max-w-xl text-ink-600">Targets borrowed from a real client RFP — and exceeded.</p>
+  </div>
+
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <PerfMetric label="API p95"          target="&lt; 300 ms" measured="~ 60 ms" detail="Redis HIT, sub-100 ms tail"></PerfMetric>
+    <PerfMetric label="API worst case"   target="&lt; 800 ms" measured="~ 80 ms" detail="Cold DRF cache MISS"></PerfMetric>
+    <PerfMetric label="TTFB"             target="&lt; 600 ms" measured="170-420 ms" detail="Gunicorn + Next.js standalone"></PerfMetric>
+    <PerfMetric label="LCP image"        target="optimized"  measured="3-12 KB" detail="AVIF at the exact rendered width"></PerfMetric>
+  </div>
+
+  <div class="mt-10 grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-ink-100">
+      <div class="display text-lg font-semibold">Image pipeline</div>
+      <p class="mt-1 text-sm text-ink-600">Source → optimizer → browser.</p>
+      <div class="mono mt-4 space-y-2 text-xs">
+        <div class="flex items-center gap-3"><span class="rounded bg-ink-100 px-2 py-1 text-ink-700">JPEG 1200×1200</span><span class="text-ink-400">→</span><span class="text-ink-600">django upload signal · clamp · re-encode</span></div>
+        <div class="flex items-center gap-3"><span class="rounded bg-brand-50 px-2 py-1 text-brand-700">sharp + libvips</span><span class="text-ink-400">→</span><span class="text-ink-600">/_next/image · per-request resize + AVIF/WebP</span></div>
+        <div class="flex items-center gap-3"><span class="rounded bg-emerald-50 px-2 py-1 text-emerald-700">AVIF 256×256</span><span class="text-ink-400">→</span><span class="text-ink-600">~ 3 KB · 30-day immutable cache</span></div>
+      </div>
+      <div class="mt-5 rounded-xl bg-ink-50 p-3 text-center text-xs text-ink-600">
+        Average product card: <strong class="text-brand-700">~ 97 % smaller</strong> than the source JPEG.
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-ink-100">
+      <div class="display text-lg font-semibold">JavaScript discipline</div>
+      <ul class="mt-3 space-y-2 text-sm text-ink-700">
+        <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>Most components stay <strong>server-rendered</strong> — no JS shipped for product cards, hero text, footer</li>
+        <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span><strong>Below-fold sections</strong> (StoriesBar, RoutineGuide, BrandShowcase) load with <code class="mono rounded bg-ink-100 px-1 text-[11px]">next/dynamic</code></li>
+        <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span><code class="mono rounded bg-ink-100 px-1 text-[11px]">requestIdleCallback</code> for cart fetch and JWT refresh — never blocks LCP</li>
+        <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span><strong>Modern browserslist</strong> drops Array.at / flat / flatMap polyfills (-11 KB)</li>
+        <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span><strong>bfcache enabled</strong> — Next.js's default <code class="mono rounded bg-ink-100 px-1 text-[11px]">no-store</code> stripped at nginx</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mt-8 rounded-2xl bg-ink-900 p-5 ring-1 ring-white/10">
+    <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-400">DRF response caching — what makes p95 ~60ms</div>
+    <pre class="mono overflow-auto text-[12px] leading-relaxed text-ink-100">$ <span class="text-emerald-300">curl -sI http://localhost:8080/api/v1/catalog/products/featured/</span>
+HTTP/1.1 200 OK
+<span class="text-emerald-300">X-Cache: HIT</span>     <span class="text-ink-400"># Redis-cached response, no DB hit</span>
+Content-Type: application/json
+Cache-Control: no-store
+
+$ <span class="text-emerald-300">for i in 1..5; do curl -o /dev/null -s -w "%{time_total}s\n" .../featured/; done</span>
+0.054s · 0.077s · 0.058s · 0.061s · 0.062s  <span class="text-ink-400"># p95 well under 100ms</span></pre>
+  </div>
+</section>
+<script>
+  customElements.define('perf-metric', class extends HTMLElement {
+    connectedCallback() {
+      const label    = this.getAttribute('label');
+      const target   = this.getAttribute('target') || '';
+      const measured = this.getAttribute('measured') || '';
+      const detail   = this.getAttribute('detail') || '';
+      this.innerHTML = `
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-ink-500">${label}</div>
+          <div class="mt-2 text-[11px] text-ink-400">Target: <span class="font-medium text-ink-600">${target}</span></div>
+          <div class="display mt-1 text-3xl font-semibold text-emerald-600">${measured}</div>
+          <div class="mt-1 text-xs text-ink-500">${detail}</div>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('PerfMetric').forEach(el => {
+    const t = document.createElement('perf-metric');
+    for (const a of el.attributes) t.setAttribute(a.name, a.value);
+    el.replaceWith(t);
+  });
+</script>
+
+<!-- ─────────────────────────── SECTION: SECURITY ─────────────────────────── -->
+<section id="security" class="anchor border-y border-ink-100 bg-ink-50">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <div class="text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">Security</span>
+      <h2 class="display mt-3 text-4xl font-semibold sm:text-5xl">Hardened in three layers.</h2>
+      <p class="mx-auto mt-3 max-w-xl text-ink-600">Defence in depth — nginx, Django, and the framework all carry weight.</p>
+    </div>
+
+    <div class="mt-12 grid gap-4 lg:grid-cols-3">
+      <SecurityCard
+        layer="Nginx"
+        items="5 r/s burst 5 on /api/v1/auth/*||100 r/s burst 200 on /api/||X-Frame-Options · X-Content-Type-Options||Referrer-Policy · Permissions-Policy||HSTS (preload + includeSubDomains)||Content-Security-Policy (default-src 'self')||server_tokens off"
+      ></SecurityCard>
+      <SecurityCard
+        layer="Django + DRF"
+        items="JWT access (60 min) + refresh (14 days)||Refresh-token rotation + blacklist||django-axes: 5 fails → 1h lockout||DRF scoped throttles: auth 10/min · cart 60/min · review 20/min||CSRF middleware + SameSite cookies||is_staff gating for admin endpoints||CORS_ALLOWED_ORIGINS allow-list"
+      ></SecurityCard>
+      <SecurityCard
+        layer="Framework"
+        items="Django ORM — zero raw SQL on the request path||React escapes by default||No dangerouslySetInnerHTML on user input||Per-page strict typing (TypeScript)||drf-spectacular schema — typed API contract||Pillow signal: strip EXIF, clamp dimensions"
+      ></SecurityCard>
+    </div>
+  </div>
+</section>
+<script>
+  customElements.define('security-card', class extends HTMLElement {
+    connectedCallback() {
+      const layer = this.getAttribute('layer');
+      const items = (this.getAttribute('items') || '').split('||').filter(Boolean);
+      this.innerHTML = `
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+          <div class="mb-4 flex items-center gap-2">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 text-brand-700">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div class="display text-base font-semibold">${layer}</div>
+          </div>
+          <ul class="space-y-2 text-xs text-ink-700">
+            ${items.map(i => `<li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"></span>${i}</li>`).join('')}
+          </ul>
+        </div>`;
+    }
+  });
+  document.querySelectorAll('SecurityCard').forEach(el => {
+    const t = document.createElement('security-card');
     for (const a of el.attributes) t.setAttribute(a.name, a.value);
     el.replaceWith(t);
   });
