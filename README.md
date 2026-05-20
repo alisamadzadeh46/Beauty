@@ -440,7 +440,7 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Made with 💄 — performance, security, and SEO included.
+Made with me — performance, security, and SEO included.
 
 ⭐ Star this repo if you find it useful!
 
